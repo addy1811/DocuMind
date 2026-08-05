@@ -1,8 +1,9 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from schemas import AskRequest, AskResponse, ChatMessage, ChatHistoryResponse, DeleteResponse
 from utils.vectorStore import retrieve_chunks, get_chroma_client, create_collection
 from utils.llm import get_llm_ans
 from utils.database import get_pool
+from utils.jwt_utils import get_user_id
 from config import settings
 import uuid
 
@@ -10,12 +11,12 @@ router = APIRouter()
 
 
 @router.post("/ask", response_model=AskResponse)
-async def ask_quest(body: AskRequest):
+async def ask_quest(body: AskRequest, user_id: str = Depends(get_user_id)):
 
     pool = await get_pool()
     async with pool.acquire() as conn:
         doc = await conn.fetchrow(
-            "SELECT doc_id FROM documents WHERE doc_id = $1", body.doc_id
+            "SELECT doc_id FROM documents WHERE doc_id = $1 AND user_id = $2", body.doc_id, user_id
         )
         if not doc:
             raise HTTPException(status_code=404, detail="Document not found. Please upload it first.")
@@ -58,12 +59,12 @@ async def ask_quest(body: AskRequest):
 
 
 @router.get("/history/{doc_id}", response_model=ChatHistoryResponse)
-async def get_chat_history(doc_id: str):
+async def get_chat_history(doc_id: str, user_id: str = Depends(get_user_id)):
     pool = await get_pool()
 
     async with pool.acquire() as conn:
         doc = await conn.fetchrow(
-            "SELECT filename FROM documents WHERE doc_id = $1", doc_id
+            "SELECT filename FROM documents WHERE doc_id = $1 AND user_id = $2", doc_id, user_id
         )
 
         if not doc:
@@ -84,12 +85,12 @@ async def get_chat_history(doc_id: str):
 
 
 @router.delete("/history/{doc_id}", response_model=DeleteResponse)
-async def clear_chat_history(doc_id: str):
+async def clear_chat_history(doc_id: str, user_id: str = Depends(get_user_id)):
     pool = await get_pool()
 
     async with pool.acquire() as conn:
         doc = await conn.fetchrow(
-            "SELECT doc_id FROM documents WHERE doc_id = $1", doc_id
+            "SELECT doc_id FROM documents WHERE doc_id = $1 AND user_id = $2", doc_id, user_id
         )
         if not doc:
             raise HTTPException(status_code=404, detail="Document not found")

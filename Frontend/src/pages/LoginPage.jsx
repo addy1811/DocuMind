@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useTheme } from '../context/themeContext'
+import { loginUser } from '../api'
 
 function GoogleIcon() {
   return (
@@ -26,7 +27,15 @@ export default function LoginPage() {
     if (!email || !password) { setError('Please fill in all fields.'); return }
     setLoading(true)
     setError(null)
-    setTimeout(() => { setLoading(false); navigate('/app') }, 1200)
+    try {
+      const data = await loginUser(email, password)
+      localStorage.setItem('token', data.access_tok)
+      navigate('/app')
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Invalid email or password.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleGoogle = () => {
@@ -69,13 +78,7 @@ export default function LoginPage() {
           <div onClick={() => navigate('/')} style={{
             display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer', marginBottom: 24
           }}>
-            <div style={{
-              width: 38, height: 38, borderRadius: 10,
-              background: 'linear-gradient(135deg,var(--accent2),var(--accent))',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 18, color: '#fff', fontWeight: 800
-            }}>◈</div>
-            <span style={{ fontFamily: 'Syne, sans-serif', fontWeight: 800, fontSize: 20, color: 'var(--text)' }}>Dockler</span>
+            <span style={{ fontFamily: 'Syne, sans-serif', fontWeight: 800, fontSize: 20, color: 'var(--text)' }}>DocuMind</span>
           </div>
           <h1 style={{ fontFamily: 'Syne, sans-serif', fontSize: 26, fontWeight: 800, color: 'var(--text)', marginBottom: 8 }}>Welcome back</h1>
           <p style={{ fontSize: 14, color: 'var(--muted)' }}>Sign in to your account</p>

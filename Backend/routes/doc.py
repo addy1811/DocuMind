@@ -1,8 +1,9 @@
-from fastapi import HTTPException , APIRouter , UploadFile , File
+from fastapi import HTTPException , APIRouter , UploadFile , File , Depends
 from schemas import DocumentMeta , UploadResponse , DeleteResponse , DocumentListResponse
 from utils.pdfParser import ext_pdf_txt , chunk_txt
 from utils.vectorStore import get_chroma_client , create_collection , embed_store , del_collection
 from utils.database import get_pool
+from utils.jwt_utils import get_user_id
 from config import settings
 import os
 import uuid
@@ -13,7 +14,7 @@ def valid_file(filename : str) -> bool:
      return "." in filename and filename.rsplit("." , 1)[1].lower() in settings.ALLOWED_EXT
      
 @router.post("/upload" , response_model = UploadResponse , status_code = 201)
-async def upload_doc(file : UploadFile = File(...)):
+async def upload_doc(file : UploadFile = File(...) , user_id : str = Depends(get_user_id)):
      
      if not valid_file(file.filename):
         raise HTTPException(status_code=400, detail="Only PDF files are allowed")
@@ -51,9 +52,9 @@ async def upload_doc(file : UploadFile = File(...)):
          pool = await get_pool()
          async with pool.acquire() as conn:
             await conn.execute("""
-                INSERT INTO documents (doc_id, filename, file_path, chunk_count, char_count)
-                VALUES ($1, $2, $3, $4, $5)
-            """, doc_id, safe_filename, file_path, len(chunks), len(txt))
+                INSERT INTO documents (doc_id, user_id, filename, file_path, chunk_count, char_count)
+                VALUES ($1, $2, $3, $4, $5, $6)
+            """, doc_id, user_id, safe_filename, file_path, len(chunks), len(txt))
 
          return UploadResponse(
             message="Document uploaded and processed successfully",
@@ -70,24 +71,25 @@ async def upload_doc(file : UploadFile = File(...)):
         raise HTTPException(status_code=500, detail=f"Failed to process: {str(e)}")
 
 @router.get("/", response_model=DocumentListResponse)
-async def list_docs():
+async def list_docs(user_id : str = Depends(get_user_id)):
     pool = await get_pool()
     async with pool.acquire() as conn:
         rows = await conn.fetch("""
             SELECT doc_id, filename, chunk_count, char_count
             FROM documents
+            WHERE user_id = $1
             ORDER BY created_at DESC
-        """)
+        """, user_id)
     return DocumentListResponse(
         documents=[DocumentMeta(**dict(row)) for row in rows]
     )
     
 @router.delete("/{doc_id}", response_model=DeleteResponse)
-async def delete_document(doc_id: str):
+async def delete_document(doc_id: str , user_id : str = Depends(get_user_id)):
     pool = await get_pool()
     async with pool.acquire() as conn:
         row = await conn.fetchrow(
-            "SELECT * FROM documents WHERE doc_id = $1", doc_id
+            "SELECT * FROM documents WHERE doc_id = $1 AND user_id = $2", doc_id, user_id
         )
         if not row:
             raise HTTPException(status_code=404, detail="Document not found")
@@ -99,7 +101,7 @@ async def delete_document(doc_id: str):
         del_collection(chroma_client, doc_id)
 
         await conn.execute(
-            "DELETE FROM documents WHERE doc_id = $1", doc_id
+            "DELETE FROM documents WHERE doc_id = $1 AND user_id = $2", doc_id, user_id
         )
 
     return DeleteResponse(message="Document deleted successfully")

@@ -6,6 +6,13 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
+  const isLoggedIn = !!localStorage.getItem('token')
+
+  const handleLogout = () => {
+    localStorage.removeItem('token')
+    setMenuOpen(false)
+    navigate('/')
+  }
 
   const scrollTo = (id) => {
     setMenuOpen(false)
@@ -27,15 +34,8 @@ export default function Navbar() {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}
             onClick={() => navigate('/')}>
-            <div style={{
-              width: 34, height: 34, borderRadius: 9,
-              background: 'linear-gradient(135deg, var(--accent2), var(--accent))',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 16, color: '#fff', fontWeight: 800,
-              boxShadow: '0 4px 14px var(--glow)'
-            }}>◈</div>
             <span style={{ fontFamily: 'Syne, sans-serif', fontWeight: 800, fontSize: 20, color: 'var(--text)' }}>
-              Dockler
+              DocuMind
             </span>
           </div>
 
@@ -68,7 +68,7 @@ export default function Navbar() {
               }}>{theme === 'dark' ? '☀️' : '🌙'}</div>
             </div>
 
-            <button onClick={() => navigate('/signup')} className="nav-desktop-links" style={{
+            <button onClick={() => navigate(isLoggedIn ? '/app' : '/signup')} className="nav-desktop-links" style={{
               background: 'var(--accent)', color: '#0a0f1a',
               border: 'none', borderRadius: 10, padding: '10px 20px',
               fontSize: 14, fontWeight: 700, fontFamily: 'Syne, sans-serif',
@@ -76,7 +76,19 @@ export default function Navbar() {
             }}
               onMouseEnter={e => { e.target.style.transform = 'translateY(-1px)'; e.target.style.boxShadow = '0 6px 20px var(--glow)' }}
               onMouseLeave={e => { e.target.style.transform = 'none'; e.target.style.boxShadow = 'none' }}
-            >Get Started</button>
+            >{isLoggedIn ? 'My Documents' : 'Get Started'}</button>
+
+            {isLoggedIn && (
+              <button onClick={handleLogout} className="nav-desktop-links" style={{
+                background: 'none', color: 'var(--muted)',
+                border: '1px solid var(--border2)', borderRadius: 10, padding: '10px 18px',
+                fontSize: 14, fontWeight: 600, fontFamily: 'Syne, sans-serif',
+                cursor: 'pointer', minHeight: 44, transition: 'all 0.2s ease'
+              }}
+                onMouseEnter={e => { e.target.style.borderColor = 'var(--accent2)'; e.target.style.color = 'var(--text)' }}
+                onMouseLeave={e => { e.target.style.borderColor = 'var(--border2)'; e.target.style.color = 'var(--muted)' }}
+              >Log Out</button>
+            )}
 
             <button onClick={() => setMenuOpen(o => !o)} style={{
               display: 'none', flexDirection: 'column', gap: 5,
@@ -114,12 +126,20 @@ export default function Navbar() {
               textTransform: 'capitalize'
             }}>{id}</button>
           ))}
-          <button onClick={() => { navigate('/signup'); setMenuOpen(false) }} style={{
+          <button onClick={() => { navigate(isLoggedIn ? '/app' : '/signup'); setMenuOpen(false) }} style={{
             marginTop: 16, width: '100%', padding: '14px',
             background: 'var(--accent)', color: '#0a0f1a',
             border: 'none', borderRadius: 12, fontSize: 16, fontWeight: 700,
             fontFamily: 'Syne, sans-serif', cursor: 'pointer', minHeight: 44
-          }}>Get Started</button>
+          }}>{isLoggedIn ? 'My Documents' : 'Get Started'}</button>
+          {isLoggedIn && (
+            <button onClick={handleLogout} style={{
+              marginTop: 10, width: '100%', padding: '14px',
+              background: 'none', color: 'var(--muted)',
+              border: '1px solid var(--border2)', borderRadius: 12, fontSize: 16, fontWeight: 600,
+              fontFamily: 'Syne, sans-serif', cursor: 'pointer', minHeight: 44
+            }}>Log Out</button>
+          )}
         </div>
       )}
 

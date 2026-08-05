@@ -2,7 +2,7 @@
 .env.*
 !.env.example
 !.env.production
- 
+
 __pycache__/
 *.pyc
 *.pyo
@@ -14,19 +14,19 @@ rag_env/
 *.egg-info/
 dist/
 build/
- 
-Backend/uploads/.gitkeep
-Backend/vectorstore/.gitkeep
- 
+
+Backend/uploads/
+Backend/vectorstore/
+
 node_modules/
 Frontend/dist/
 
 .DS_Store
 Thumbs.db
- 
+
 .vscode/
 .idea/
 *.swp
- 
+
 *.log
 logs/

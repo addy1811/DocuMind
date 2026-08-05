@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: dockler_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dockler}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dockler_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-dockler}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dockler}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+    container_name: dockler_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-dockler}:${POSTGRES_PASSWORD:-dockler_secret}@db:5432/${POSTGRES_DB:-dockler}
+      SECRET_KEY: ${SECRET_KEY}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      GOOGLE_REDIRECT_URL: ${GOOGLE_REDIRECT_URL}
+    volumes:
+      - uploads_data:/app/uploads
+      - chroma_data:/app/vectorstore
+    ports:
+      - "8000:8000"
+
+volumes:
+  postgres_data:
+  uploads_data:
+  chroma_data:

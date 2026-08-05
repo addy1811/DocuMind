@@ -17,7 +17,6 @@ export default function Tag({ children }) {
         marginBottom: 20,
       }}
     >
-      <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)', display: 'inline-block' }} />
       {children}
     </div>
   )

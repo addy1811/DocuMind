@@ -15,10 +15,10 @@ export default function MessageBubble({ message }) {
         {!isUser && (
           <div style={{
             width: 32, height: 32, borderRadius: 8, flexShrink: 0,
-            background: 'linear-gradient(135deg, #7c6af7, #a78bfa)',
+            background: 'var(--bg3)', border: '1px solid var(--border)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 14, marginBottom: 2
-          }}>◈</div>
+            fontSize: 11, fontWeight: 700, color: 'var(--accent)', fontFamily: 'Syne', marginBottom: 2
+          }}>AI</div>
         )}
    
         <div style={{

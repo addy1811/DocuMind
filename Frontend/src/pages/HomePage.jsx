@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { uploadDocument } from '../api'
 import { useDoc } from '../context/DocContext'
 import UploadBox from '../Components/UploadBox'
@@ -10,6 +10,22 @@ export default function HomePage() {
   const [progress, setProgress]   = useState(0)
   const navigate                  = useNavigate()
   const { setDocument }           = useDoc()
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  // Google OAuth redirects here with ?token=... — pick it up once, then
+  // strip it from the URL so it isn't left sitting in browser history.
+  useEffect(() => {
+    const token = searchParams.get('token')
+    if (token) {
+      localStorage.setItem('token', token)
+      searchParams.delete('token')
+      setSearchParams(searchParams, { replace: true })
+      return
+    }
+    if (!localStorage.getItem('token')) {
+      navigate('/login')
+    }
+  }, [searchParams, setSearchParams, navigate])
  
   const handleUpload = async (file, validationError) => {
     if (validationError) { setError(validationError); return }
@@ -48,12 +64,6 @@ export default function HomePage() {
  
       <div className="text-center mb-12 animate-fade-up">
         <div className="flex items-center justify-center gap-3 mb-4">
-          <div style={{
-            width: 40, height: 40, borderRadius: 10,
-            background: 'linear-gradient(135deg, #7c6af7, #a78bfa)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 20
-          }}>◈</div>
           <span style={{ fontFamily: 'Syne', fontWeight: 800, fontSize: 22, letterSpacing: '-0.02em', color: 'var(--text)' }}>
             DocuMind
           </span>

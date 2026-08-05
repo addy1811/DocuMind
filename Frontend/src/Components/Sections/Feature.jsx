@@ -45,7 +45,6 @@ const FEATURES = [
     border: 'rgba(108,99,255,0.25)',
     title: 'Semantic Search',
     desc: 'Finds meaning, not just keywords. Ask about "car" and it finds "automobile" — powered by SentenceTransformer embeddings.',
-    stat: '10×', statLabel: 'faster than keyword search',
   },
   {
     Icon: Icons.Zap,
@@ -54,7 +53,6 @@ const FEATURES = [
     border: 'rgba(79,255,176,0.22)',
     title: 'Instant Chunking',
     desc: 'Splits large PDFs into 500-char overlapping chunks with context preserved. Even 1,000-page docs work perfectly.',
-    stat: '< 3s', statLabel: 'avg. indexing time',
   },
   {
     Icon: Icons.Brain,
@@ -63,7 +61,6 @@ const FEATURES = [
     border: 'rgba(251,191,36,0.22)',
     title: 'Gemini AI Answers',
     desc: 'Gemini 2.5 Flash generates answers strictly from your document — no hallucinated outside knowledge.',
-    stat: '99%', statLabel: 'context accuracy',
   },
   {
     Icon: Icons.Database,
@@ -72,7 +69,6 @@ const FEATURES = [
     border: 'rgba(244,114,182,0.22)',
     title: 'Vector Store',
     desc: 'ChromaDB persists your embeddings to disk. Server restarts never lose your indexed documents.',
-    stat: '∞', statLabel: 'docs stored',
   },
   {
     Icon: Icons.History,
@@ -81,7 +77,6 @@ const FEATURES = [
     border: 'rgba(52,211,153,0.22)',
     title: 'Chat History',
     desc: 'Every question and answer is saved to PostgreSQL so you can resume exactly where you left off.',
-    stat: '500+', statLabel: 'pages per session',
   },
   {
     Icon: Icons.Lock,
@@ -90,7 +85,6 @@ const FEATURES = [
     border: 'rgba(239,68,68,0.22)',
     title: 'Private by Default',
     desc: 'Your documents never train any model. Stored in your own infrastructure and fully under your control.',
-    stat: '0', statLabel: 'data shared externally',
   },
 ]
 
@@ -135,7 +129,7 @@ function FeatureCard({ feature }) {
         }} />
       )}
 
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20 }}>
+      <div style={{ marginBottom: 20 }}>
         {/* Icon box */}
         <div style={{
           width: 48, height: 48, borderRadius: 13,
@@ -147,19 +141,6 @@ function FeatureCard({ feature }) {
           transform: hovered ? 'scale(1.1) rotate(-4deg)' : 'none',
         }}>
           <feature.Icon />
-        </div>
-        <div style={{
-          textAlign: 'right',
-          opacity: hovered ? 1 : 0.5,
-          transition: 'opacity 0.3s',
-        }}>
-          <div style={{
-            fontFamily: 'Syne, sans-serif', fontSize: 20, fontWeight: 800,
-            color: feature.color, lineHeight: 1,
-          }}>{feature.stat}</div>
-          <div style={{ fontSize: 10, color: 'var(--muted)', marginTop: 3, maxWidth: 80, textAlign: 'right' }}>
-            {feature.statLabel}
-          </div>
         </div>
       </div>
 

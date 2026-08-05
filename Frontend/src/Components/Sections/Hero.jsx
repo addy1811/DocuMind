@@ -117,97 +117,6 @@ function useParticleCanvas(canvasRef) {
   }, [canvasRef])
 }
 
-/* ─── floating chat mock ─── */
-function ChatMock() {
-  const messages = [
-    { role: 'user', text: 'What is the penalty under Section 379 IPC?' },
-    { role: 'ai',   text: 'Section 379 IPC prescribes imprisonment up to 3 years, or fine, or both for theft.' },
-    { role: 'user', text: 'Summarise the termination clause.' },
-  ]
-
-  return (
-    <div style={{
-      background: 'var(--bg2)',
-      border: '1px solid var(--border2)',
-      borderRadius: 20,
-      overflow: 'hidden',
-      boxShadow: '0 32px 80px var(--shadow), 0 0 0 1px rgba(108,99,255,0.15)',
-      width: '100%',
-      maxWidth: 460,
-      animation: 'floatY 4s ease-in-out infinite',
-    }}>
-      {/* title bar */}
-      <div style={{
-        background: 'var(--bg3)',
-        padding: '10px 16px',
-        borderBottom: '1px solid var(--border)',
-        display: 'flex', alignItems: 'center', gap: 8,
-      }}>
-        {['#ff5f57','#febc2e','#28c840'].map(c => (
-          <div key={c} style={{ width: 10, height: 10, borderRadius: '50%', background: c }} />
-        ))}
-        <span style={{ flex: 1, textAlign: 'center', fontSize: 11, color: 'var(--muted)' }}>
-          Dockler — contract.pdf
-        </span>
-      </div>
-
-      {/* messages */}
-      <div style={{ padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {messages.map((m, i) => (
-          <div key={i} style={{
-            padding: '11px 14px',
-            borderRadius: m.role === 'user' ? '14px 14px 2px 14px' : '14px 14px 14px 2px',
-            background: m.role === 'user'
-              ? 'linear-gradient(135deg,var(--accent2),#8b5cf6)'
-              : 'var(--bg3)',
-            border: m.role === 'ai' ? '1px solid var(--border)' : 'none',
-            color: m.role === 'user' ? '#fff' : 'var(--text)',
-            fontSize: 12, lineHeight: 1.55,
-            maxWidth: '82%',
-            marginLeft: m.role === 'user' ? 'auto' : 0,
-          }}>{m.text}</div>
-        ))}
-
-        {/* typing indicator */}
-        <div style={{
-          display: 'flex', gap: 5, alignItems: 'center',
-          padding: '11px 14px',
-          background: 'var(--bg3)', border: '1px solid var(--border)',
-          borderRadius: '14px 14px 14px 2px',
-          width: 60,
-        }}>
-          {[0,1,2].map(i => (
-            <span key={i} style={{
-              width: 6, height: 6, borderRadius: '50%',
-              background: 'var(--accent2)', display: 'block',
-              animation: `blink 1.2s ${i * 0.2}s ease-in-out infinite`,
-            }} />
-          ))}
-        </div>
-      </div>
-
-      {/* input bar */}
-      <div style={{
-        borderTop: '1px solid var(--border)',
-        padding: '12px 16px',
-        display: 'flex', gap: 10, alignItems: 'center',
-      }}>
-        <div style={{
-          flex: 1, height: 36, borderRadius: 10,
-          background: 'var(--bg4)', border: '1px solid var(--border2)',
-          display: 'flex', alignItems: 'center', padding: '0 12px',
-          fontSize: 12, color: 'var(--dim)',
-        }}>Ask anything about this document…</div>
-        <div style={{
-          width: 36, height: 36, borderRadius: 10, flexShrink: 0,
-          background: 'linear-gradient(135deg,var(--accent2),var(--accent))',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 14, cursor: 'pointer',
-        }}>↑</div>
-      </div>
-    </div>
-  )
-}
 
 /* ─── main Hero ─── */
 export default function Hero() {
@@ -245,9 +154,12 @@ export default function Hero() {
       }}>
         <div className="hero-inner" style={{
           display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
+          gridTemplateColumns: '1fr',
           gap: 64, alignItems: 'center',
           padding: '80px 0',
+          maxWidth: 720,
+          margin: '0 auto',
+          textAlign: 'center',
         }}>
           <div className="dm-reveal">
             <h1 style={{
@@ -267,12 +179,13 @@ export default function Hero() {
             <p style={{
               fontSize: 17, color: 'var(--muted)',
               lineHeight: 1.75, marginBottom: 40, maxWidth: 460,
+              marginLeft: 'auto', marginRight: 'auto',
             }}>
-              Upload any PDF and ask natural language questions. Dockler finds exact answers buried in hundreds of pages in seconds.
+              Upload any PDF and ask natural language questions. DocuMind finds exact answers buried in hundreds of pages in seconds.
             </p>
 
             {/* CTA buttons */}
-            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
               <button
                 onClick={() => navigate('/signup')}
                 style={{
@@ -311,30 +224,6 @@ export default function Hero() {
                 See Demo
               </button>
             </div>
-
-            {/* stats */}
-            <div style={{
-              display: 'flex', gap: 40, flexWrap: 'wrap',
-              marginTop: 48, paddingTop: 48,
-              borderTop: '1px solid var(--border)',
-            }}>
-              {[['500+','Pages handled'],['3s','Avg answer time'],['99%','Context accuracy']].map(([n,l]) => (
-                <div key={l}>
-                  <div style={{
-                    fontFamily: 'Syne, sans-serif', fontSize: 30,
-                    fontWeight: 800, color: 'var(--accent)',
-                  }}>{n}</div>
-                  <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>{l}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* ── Right: floating chat mock ── */}
-          <div className="scene-col dm-reveal" style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <ChatMock />
           </div>
         </div>
       </div>

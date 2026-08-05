@@ -96,10 +96,10 @@ export default function ChatPage() {
 
         <div style={{
           width: 34, height: 34, borderRadius: 8, flexShrink: 0,
-          background: 'linear-gradient(135deg, #7c6af7, #a78bfa)',
+          background: 'var(--bg3)', border: '1px solid var(--border)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 16
-        }}>◈</div>
+          fontSize: 11, fontWeight: 700, color: 'var(--accent)', fontFamily: 'Syne'
+        }}>AI</div>
  
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{
@@ -149,9 +149,10 @@ export default function ChatPage() {
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, marginBottom: 16 }}>
             <div style={{
               width: 32, height: 32, borderRadius: 8,
-              background: 'linear-gradient(135deg, #7c6af7, #a78bfa)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14
-            }}>◈</div>
+              background: 'var(--bg3)', border: '1px solid var(--border)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11,
+              fontWeight: 700, color: 'var(--accent)', fontFamily: 'Syne'
+            }}>AI</div>
             <div style={{
               padding: '14px 18px', borderRadius: '18px 18px 18px 4px',
               background: 'var(--bg3)', border: '1px solid var(--border)'
@@ -176,7 +177,7 @@ export default function ChatPage() {
             background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)',
             color: '#f87171', fontSize: 13
           }}>
-            ⚠ {error}
+             {error}
           </div>
         )}
  

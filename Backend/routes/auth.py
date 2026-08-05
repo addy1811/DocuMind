@@ -1,6 +1,5 @@
 import uuid
 import httpx
-import argon2
 from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError , VerifyMismatchError , InvalidHashError
 from fastapi import APIRouter , HTTPException , Depends
@@ -75,7 +74,7 @@ async def login(body : LoginRequest):
                     new_hash, row["id"]
                 )
     token = create_access_tok(row["id"])
-    return TokenResponse(access_token=token, user= user_row(row))
+    return TokenResponse(access_tok=token, user= user_row(row))
 
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -155,10 +154,9 @@ async def google_callback(code: str):
 async def get_me(user_id : str = Depends(get_user_id)):
     pool = await get_pool()
     async  with pool.acquire() as conn:
-        row = conn.fetchrow(
+        row = await conn.fetchrow(
             "SELECT id , name , email , avatar_url , created_at FROM users WHERE id = $1", user_id
         )
         if not row:
-            raise HTTPException(status_code = 404 , detaik = "User not found")
+            raise HTTPException(status_code = 404 , detail = "User not found")
         return user_row(row)
-    

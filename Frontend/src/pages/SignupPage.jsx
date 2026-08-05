@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useTheme } from '../context/themeContext'
+import { registerUser } from '../api'
 
 function GoogleIcon() {
   return (
@@ -36,13 +37,21 @@ export default function SignupPage() {
 
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }))
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (!form.name || !form.email || !form.password) { setError('Please fill in all fields.'); return }
     if (form.password !== form.confirm) { setError('Passwords do not match.'); return }
     if (form.password.length < 8) { setError('Password must be at least 8 characters.'); return }
     setLoading(true); setError(null)
-    setTimeout(() => { setLoading(false); navigate('/app') }, 1200)
+    try {
+      const data = await registerUser(form.name, form.email, form.password)
+      localStorage.setItem('token', data.access_tok)
+      navigate('/app')
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Could not create account. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleGoogle = () => {
@@ -65,8 +74,7 @@ export default function SignupPage() {
         <div style={{ position: 'absolute', bottom: '25%', left: '-40px', width: 250, height: 250, borderRadius: '50%', background: 'radial-gradient(circle,rgba(79,255,176,0.12) 0%,transparent 70%)', pointerEvents: 'none' }} />
 
         <div onClick={() => navigate('/')} style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', marginBottom: 60 }}>
-          <div style={{ width: 38, height: 38, borderRadius: 10, background: 'linear-gradient(135deg,var(--accent2),var(--accent))', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, color: '#fff', fontWeight: 800 }}>◈</div>
-          <span style={{ fontFamily: 'Syne, sans-serif', fontWeight: 800, fontSize: 20, color: '#e4e8f5' }}>Dockler</span>
+          <span style={{ fontFamily: 'Syne, sans-serif', fontWeight: 800, fontSize: 20, color: '#e4e8f5' }}>DocuMind</span>
         </div>
 
         <h2 style={{ fontFamily: 'Syne, sans-serif', fontSize: 'clamp(1.8rem,3vw,2.6rem)', fontWeight: 800, color: '#e4e8f5', lineHeight: 1.2, marginBottom: 20 }}>
