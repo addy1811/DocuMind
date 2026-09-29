@@ -94,8 +94,93 @@ docker-compose.prod.yml        # Production overlay (nginx, no exposed ports)
 .env                             # Not committed
 ```
 
+## Requirements
+ 
+### Functional
+ 
+- Register/login with email + password or Google OAuth 2.0
+- Upload a PDF and index it for semantic search
+- Ask questions about one document; answers come only from that document
+- Persist and view chat history per document
+- List and delete documents (removes metadata, chat history, and vectors)
+### Non-functional
+ 
+| Concern | Target |
+| --- | --- |
+| Isolation | A user can never read or infer another user's documents or chats |
+| Grounding | Answers use only retrieved context; otherwise a fixed "I don't know" |
+| Latency | Query path dominated by the LLM call; embedding and retrieval stay small |
+| Availability | Single-node deployment today; stateless API is the path to replicas |
+| Operability | Environment-driven config, reproducible via Docker Compose |
 ---
 
+## High-level architecture (as built)
+ 
+```mermaid
+flowchart LR
+    U["User browser"] -->|HTTPS| N["Nginx reverse proxy (prod)"]
+    N --> FE["React + Vite SPA"]
+    N -->|"/api/*"| API["FastAPI backend"]
+ 
+    API -->|"asyncpg, raw SQL"| PG[("PostgreSQL<br/>users, documents, chat_history")]
+    API -->|"embed and query"| CH[("ChromaDB<br/>one collection per document")]
+    API -->|"save PDF"| FS[("Uploads volume")]
+    API -->|"grounded prompt"| GM["Gemini 2.5 Flash"]
+    API -->|"code exchange (httpx)"| GO["Google OAuth 2.0"]
+    API -.->|"in-process"| EM["SentenceTransformer<br/>all-MiniLM-L6-v2"]
+```
+ 
+| Component | Tech | Responsibility |
+| --- | --- | --- |
+| SPA | React, Vite, React Router, Axios | Auth screens, upload, chat UI; JWT attached by an Axios interceptor, cleared on 401 |
+| API | FastAPI (Python 3.12) | Auth, document lifecycle, RAG orchestration |
+| Relational store | PostgreSQL via asyncpg | Users, document metadata, chat history |
+| Vector store | ChromaDB (persistent, on disk) | Chunk embeddings; one collection per `doc_id` |
+| Embedding model | `all-MiniLM-L6-v2` (384-d) | Chunk and query embeddings, run locally in the API process |
+| LLM | Gemini 2.5 Flash | Answer generation from retrieved context only |
+| Edge | Nginx | TLS termination and reverse proxy in prod; certs mounted read-only |
+ 
+---
+ 
+## Application architecture
+ 
+### Backend layers
+ 
+```mermaid
+flowchart TB
+    subgraph Routes["Routes (HTTP layer)"]
+        A["auth.py"]
+        D["doc.py"]
+        C["chat.py"]
+    end
+    subgraph Services["Utils (domain and infrastructure)"]
+        J["jwt_utils<br/>get_user_id dependency"]
+        P["pdfParser<br/>extract + chunk_txt"]
+        V["vectorStore<br/>embed_store / retrieve_chunks"]
+        L["llm<br/>prompt build + Gemini call"]
+        DB["database<br/>asyncpg pool + create_tables"]
+    end
+    A --> J
+    A --> DB
+    D --> J
+    D --> P
+    D --> V
+    D --> DB
+    C --> J
+    C --> V
+    C --> L
+    C --> DB
+    CFG["config.py<br/>pydantic-settings"] -.-> Routes
+    CFG -.-> Services
+```
+ 
+Design rules in the current code:
+ 
+- Every protected route depends on `get_user_id`, which decodes the JWT and yields the user id.
+- Every document/chat route verifies `documents.user_id` against that id before doing any work.
+- `doc_id` is the join key across Postgres, ChromaDB, and the uploads volume.
+- App startup (FastAPI lifespan) creates tables and required directories.
+---
 ## Data model
 
 Three tables, created directly by `database.create_tables()` on startup (no migration tool):
@@ -112,8 +197,124 @@ Notable design choices:
 - Indexes exist on `users.email`, `users.google_id`, and `documents.user_id` for the lookups each route actually performs.
 
 ---
+## Database architecture
+
+###  Relational model
+ 
+```mermaid
+erDiagram
+    USERS ||--o{ DOCUMENTS : owns
+    DOCUMENTS ||--o{ CHAT_HISTORY : has
+ 
+    USERS {
+        int id PK
+        string name
+        string email UK "indexed"
+        string password_hash "nullable, null for Google-only"
+        string google_id UK "nullable, indexed"
+    }
+    DOCUMENTS {
+        string doc_id PK "also the ChromaDB collection name"
+        int user_id FK "ON DELETE CASCADE, indexed"
+        string filename
+        string file_path
+        int chunk_count
+        int char_count
+    }
+    CHAT_HISTORY {
+        int id PK
+        string doc_id FK "ON DELETE CASCADE"
+        string question
+        string answer
+        int chunks_used
+    }
+```
+ 
+> Column names and types are reconstructed from the README. Check them against `utils/database.py` before publishing.
+ 
+Notable choices:
+ 
+- `password_hash` and `google_id` are both nullable, so one `users` table serves both login methods.
+- Deleting a user cascades to documents; deleting a document cascades to chat history.
+- Raw SQL with an asyncpg pool: no ORM overhead, explicit queries, explicit indexes.
+- Schema is created on startup with no migration tool (see 10 and 11).
 
 
+## Key flows
+ 
+### Upload and indexing
+ 
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant FE as React SPA
+    participant API as FastAPI (doc.py)
+    participant FS as Uploads volume
+    participant CH as ChromaDB
+    participant PG as PostgreSQL
+ 
+    U->>FE: Select PDF
+    FE->>API: POST /api/doc/upload (Bearer JWT, multipart)
+    API->>API: get_user_id validates JWT
+    API->>FS: Save file
+    API->>API: PyMuPDF extracts text
+    API->>API: chunk_txt (500 chars, 50 overlap)
+    API->>CH: embed_store (collection = doc_id)
+    API->>PG: INSERT documents row
+    API-->>FE: doc_id, chunk count
+```
+ 
+Embedding happens once, at upload time. Questions never re-embed the document.
+
+### Question answering (RAG)
+ 
+```mermaid
+sequenceDiagram
+    participant FE as React SPA
+    participant API as FastAPI (chat.py)
+    participant PG as PostgreSQL
+    participant CH as ChromaDB
+    participant LLM as Gemini 2.5 Flash
+ 
+    FE->>API: POST /api/chat/ask (doc_id + question)
+    API->>PG: Ownership check (doc_id, user_id)
+    alt not found or not owner
+        API-->>FE: 404
+    end
+    API->>CH: Embed question, cosine top-5 in collection doc_id
+    CH-->>API: 5 chunks
+    API->>LLM: Prompt = rules + DOCUMENT CONTEXT + question
+    LLM-->>API: Answer (backoff and retry on 429)
+    API->>PG: INSERT chat_history
+    API-->>FE: answer, chunks_used
+```
+ 
+Grounding is enforced by the prompt: the model may use only the supplied context and must return a fixed refusal string when the context doesn't contain the answer.
+ 
+### Google OAuth login
+ 
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant FE as React SPA
+    participant API as FastAPI (auth.py)
+    participant G as Google OAuth
+    participant PG as PostgreSQL
+ 
+    U->>FE: Continue with Google
+    FE->>API: GET /api/auth/google
+    API-->>U: 302 to Google consent screen
+    U->>G: Approve
+    G-->>API: GET /api/auth/google/callback?code=...
+    API->>G: Exchange code for tokens (httpx)
+    G-->>API: Profile (google_id, email, name)
+    API->>PG: Match by google_id, else email, link or create
+    API-->>U: 302 to frontend /app?token=JWT
+```
+ 
+Email/password login issues the same JWT format, so downstream code doesn't care how the user authenticated.
+ 
+---
 ## API overview
 
 **Auth** (`auth.py`)
@@ -147,6 +348,34 @@ Notable design choices:
 Authenticated routes expect `Authorization: Bearer <token>`.
 
 ---
+
+## Deployment architecture
+ 
+```mermaid
+flowchart TB
+    subgraph Host["Single host (Docker Compose, prod overlay)"]
+        N["nginx<br/>80/443, TLS certs mounted read-only"]
+        API["backend container<br/>FastAPI + embedding model"]
+        PG[("postgres container")]
+        V1[("volume: chroma data")]
+        V2[("volume: uploads")]
+        V3[("volume: pg data")]
+    end
+    Internet --> N
+    N --> API
+    API --> PG
+    API --- V1
+    API --- V2
+    PG --- V3
+    API --> Gemini["Gemini API"]
+    API --> Google["Google OAuth"]
+```
+ 
+- `docker-compose.yml` is for local dev; `docker-compose.prod.yml` overlays Nginx and removes directly exposed ports.
+- Configuration is injected through environment variables (`pydantic-settings`).
+- Backend state lives in volumes (Chroma data, uploads, Postgres data), so a container restart loses nothing.
+---
+ 
 
 ## Security notes
 
