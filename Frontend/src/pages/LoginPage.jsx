@@ -1,163 +1,66 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useTheme } from '../context/themeContext'
-import { loginUser } from '../api'
-
-function GoogleIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24">
-      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-    </svg>
-  )
-}
+import { AlertCircle } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
+import { getErrorMessage } from '../api'
+import Logo from '../components/Logo'
+import ThemeToggle from '../components/ThemeToggle'
+import GoogleIcon from '../components/GoogleIcon'
+import './styles/LoginPage.css'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
-  const { theme, toggleTheme } = useTheme()
+  const { login } = useAuth()
   const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!email || !password) { setError('Please fill in all fields.'); return }
-    setLoading(true)
-    setError(null)
+    if (!email || !password) { setError('Enter your email and password to continue.'); return }
+    setLoading(true); setError(null)
     try {
-      const data = await loginUser(email, password)
-      localStorage.setItem('token', data.access_tok)
+      await login(email.trim(), password)
       navigate('/app')
     } catch (err) {
-      setError(err.response?.data?.detail || 'Invalid email or password.')
+      setError(getErrorMessage(err))
     } finally {
       setLoading(false)
     }
   }
 
-  const handleGoogle = () => {
-    window.location.href = '/api/auth/google'
-  }
-
   return (
-    <div style={{
-      minHeight: '100vh', background: 'var(--bg)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      padding: '24px', position: 'relative', overflow: 'hidden'
-    }}>
+    <div className="auth">
+      <div className="auth__theme"><ThemeToggle /></div>
 
-      <div style={{ position: 'absolute', top: '20%', left: '15%', width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(108,99,255,0.1) 0%, transparent 70%)', pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', bottom: '15%', right: '10%', width: 350, height: 350, borderRadius: '50%', background: 'radial-gradient(circle, rgba(79,255,176,0.07) 0%, transparent 70%)', pointerEvents: 'none' }} />
-
-      <div onClick={toggleTheme} style={{
-        position: 'fixed', top: 20, right: 24, zIndex: 10,
-        width: 52, height: 28, background: 'var(--bg4)',
-        border: '1px solid var(--border2)', borderRadius: 999,
-        cursor: 'pointer', position: 'fixed'
-      }}>
-        <div style={{
-          position: 'absolute', top: 3, left: 3, width: 22, height: 22,
-          borderRadius: '50%', background: 'var(--accent)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12,
-          transform: theme === 'light' ? 'translateX(24px)' : 'translateX(0)',
-          transition: 'transform 0.45s cubic-bezier(.34,1.56,.64,1)'
-        }}>{theme === 'dark' ? '☀️' : '🌙'}</div>
-      </div>
-
-      <div style={{
-        width: '100%', maxWidth: 440, position: 'relative', zIndex: 1,
-        background: 'var(--card-bg)',
-        border: '1px solid var(--border2)',
-        borderRadius: 24, padding: '48px 40px',
-        boxShadow: '0 24px 80px var(--shadow), 0 1px 0 rgba(255,255,255,0.06) inset'
-      }}>
-        <div style={{ textAlign: 'center', marginBottom: 36 }}>
-          <div onClick={() => navigate('/')} style={{
-            display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer', marginBottom: 24
-          }}>
-            <span style={{ fontFamily: 'Syne, sans-serif', fontWeight: 800, fontSize: 20, color: 'var(--text)' }}>DocuMind</span>
-          </div>
-          <h1 style={{ fontFamily: 'Syne, sans-serif', fontSize: 26, fontWeight: 800, color: 'var(--text)', marginBottom: 8 }}>Welcome back</h1>
-          <p style={{ fontSize: 14, color: 'var(--muted)' }}>Sign in to your account</p>
+      <div className="auth__card panel">
+        <div className="auth__head">
+          <div className="auth__logo"><Logo onClick={() => navigate('/')} /></div>
+          <h1 className="display auth__title">Welcome back</h1>
+          <p className="auth__sub">Sign in to continue to your documents.</p>
         </div>
 
-        <button onClick={handleGoogle} style={{
-          width: '100%', padding: '13px 20px', minHeight: 44,
-          background: 'var(--bg3)', border: '1px solid var(--border2)',
-          borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-          fontSize: 15, fontWeight: 600, color: 'var(--text)',
-          fontFamily: 'DM Sans, sans-serif', cursor: 'pointer',
-          transition: 'all 0.2s ease', marginBottom: 24
-        }}
-          onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg4)'; e.currentTarget.style.borderColor = 'var(--border2)' }}
-          onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg3)'; e.currentTarget.style.borderColor = 'var(--border2)' }}
-        >
-          <GoogleIcon />
-          Continue with Google
+        <button type="button" className="btn btn-outline btn-lg btn-block" onClick={() => { window.location.href = '/api/auth/google' }}>
+          <GoogleIcon /> Continue with Google
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-          <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
-          <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>or sign in with email</span>
-          <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
-        </div>
-        
-        <form onSubmit={handleSubmit}>
-          {error && (
-            <div style={{
-              padding: '12px 16px', borderRadius: 10, marginBottom: 20,
-              background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)',
-              color: '#f87171', fontSize: 13
-            }}>⚠ {error}</div>
-          )}
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--muted)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Email</label>
-            <input type="email" value={email} onChange={e => setEmail(e.target.value)}
-              style={{
-                width: '100%', padding: '14px 18px', minHeight: 44,
-                background: 'var(--bg3)', border: '1px solid var(--border2)',
-                borderRadius: 12, color: 'var(--text)',
-                fontFamily: 'DM Sans, sans-serif', fontSize: 15, outline: 'none'
-              }}
-              onFocus={e => e.target.style.borderColor = 'var(--accent2)'}
-              onBlur={e => e.target.style.borderColor = 'var(--border2)'}
-            />
+        <div className="divider">or sign in with email</div>
+
+        <form onSubmit={handleSubmit} noValidate>
+          {error && <div className="alert auth__error" role="alert"><AlertCircle size={16} /> {error}</div>}
+          <div className="field">
+            <label className="label" htmlFor="l-email">Email</label>
+            <input id="l-email" type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
           </div>
-          <div style={{ marginBottom: 24 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Password</label>
-              <span style={{ fontSize: 13, color: 'var(--accent2)', cursor: 'pointer' }}>Forgot?</span>
-            </div>
-            <input type="password" value={password} onChange={e => setPassword(e.target.value)}
-              style={{
-                width: '100%', padding: '14px 18px', minHeight: 44,
-                background: 'var(--bg3)', border: '1px solid var(--border2)',
-                borderRadius: 12, color: 'var(--text)',
-                fontFamily: 'DM Sans, sans-serif', fontSize: 15, outline: 'none'
-              }}
-              onFocus={e => e.target.style.borderColor = 'var(--accent2)'}
-              onBlur={e => e.target.style.borderColor = 'var(--border2)'}
-            />
+          <div className="field auth__submit-field">
+            <label className="label" htmlFor="l-pass">Password</label>
+            <input id="l-pass" type="password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
           </div>
-          <button type="submit" disabled={loading} style={{
-            width: '100%', padding: '15px', minHeight: 44,
-            background: loading ? 'var(--bg4)' : 'linear-gradient(135deg,var(--accent2),var(--accent))',
-            color: '#fff', border: 'none', borderRadius: 12,
-            fontSize: 16, fontWeight: 700, fontFamily: 'Syne, sans-serif',
-            cursor: loading ? 'not-allowed' : 'pointer',
-            transition: 'all 0.2s ease'
-          }}>
-            {loading ? 'Signing in...' : 'Sign In →'}
-          </button>
+          <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button>
         </form>
 
-        <p style={{ textAlign: 'center', fontSize: 14, color: 'var(--muted)', marginTop: 24 }}>
-          Don't have an account?{' '}
-          <Link to="/signup" style={{ color: 'var(--accent2)', fontWeight: 600, textDecoration: 'none' }}>Sign up free</Link>
-        </p>
+        <p className="auth__switch">New to DocuMind? <Link to="/signup" className="link">Create an account</Link></p>
       </div>
     </div>
   )

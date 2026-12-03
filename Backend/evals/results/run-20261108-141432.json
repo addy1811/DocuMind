@@ -1,0 +1,53 @@
+{
+  "500/vector_top5": {
+    "hit": 0.8888888888888888,
+    "mrr": 0.8333333333333334,
+    "empty": 0.0,
+    "ms": 15.90314166242024
+  },
+  "500/vector_mmr": {
+    "hit": 0.8888888888888888,
+    "mrr": 0.8148148148148148,
+    "empty": 0.3333333333333333,
+    "ms": 12.395441665527565
+  },
+  "500/hybrid": {
+    "hit": 0.8888888888888888,
+    "mrr": 0.8333333333333334,
+    "empty": 0.0,
+    "ms": 14.022658338944893,
+    "answer_pass": 0.9166666666666666,
+    "guard_pass": 1,
+    "correctness": 4.777777777777778,
+    "faithfulness": 4.333333333333333,
+    "refusal": 1,
+    "cost_per_q": 0.00734075,
+    "calls_per_q": 1.0625,
+    "cache_read_share": 0.2611038797926515,
+    "small_model_share": 0.0625,
+    "failures": [
+      {
+        "id": "q5",
+        "kind": "answerable",
+        "pass": false,
+        "answer": "Mitigation measures are long-term actions taken before a disaster to reduce loss of life, property damage and environmental impact (p. 12). The document groups them into five categories (pp. 12\u201313):\n\n1. **Structural measures** are physical constructions and engineering solutions (p. 12). Examples are earthquake-resistant buildings, flood-control dams and embankments, cyclone shelters, slope stabilization, and firebreaks (p. 13).\n2. **Non-structural measures** focus on planning, awareness and policy (p. 13). Examples are land-use planning, enforcing building codes, hazard mapping and zonation, and environmental protection laws (p. 13).\n3. **Early warning systems** include weather monitoring, flood and cyclone alerts, earthquake and tsunami warnings, and community-level warning dissemination (p. 13).\n4. **Environmental mitigation measures** include afforestation, protecting mangroves and wetlands, watershed management, and preventing deforestation and soil erosion (p. 13).\n5. **Community awareness and capacity building** includes disaster preparedness training (p. 13).\n\nThe main split is between **structural** and **non-structural** measures. The other three categories are listed alongside them in the document.",
+        "route": "complex",
+        "model": "claude-sonnet-5-5",
+        "steps": 3,
+        "tools": [
+          "search_document",
+          "get_page"
+        ],
+        "correctness": 3,
+        "faithfulness": 4,
+        "reason": "The system lists five categories from the document, including the reference's three (structural/physical, non-structural/policy, early warning), but adds environmental and community awareness and stresses a structural vs non-structural split, so it does not match the reference's three-type classification; the content is mostly supported by the context, though page citations and the 'main split' framing are not in the context."
+      }
+    ]
+  },
+  "500/hybrid_rerank": {
+    "hit": 0.8888888888888888,
+    "mrr": 0.8333333333333334,
+    "empty": 0.0,
+    "ms": 683.832100003201
+  }
+}

@@ -1,189 +1,156 @@
-import { useState , useRef , useEffect} from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useDoc } from "../context/DocContext"
-import { askQuestion , clearChatHistory} from '../api'
+import { ArrowLeft, Plus, Trash2, Sparkles, AlertCircle } from 'lucide-react'
+import { askQuestion, clearChatHistory, getChatHistory, getErrorMessage } from '../api'
 import MessageBubble from '../Components/MessageBubble'
 import InputBar from '../Components/InputBar'
+import './styles/ChatPage.css'
 
-export default function ChatPage() {
-    const {docId , docName , chunkCount , clearDocument} = useDoc()
-    const [messages , setMessages] = useState([])
-    const [loading , setLoading] = useState(false)
-    const[error , setError] = useState(null)
-    const chatRef = useRef()
-    const navigate = useNavigate()
+const DETAILS_KEY = 'dm-details'
+const readDetailsFlag = () => {
+  try { return localStorage.getItem(DETAILS_KEY) === '1' } catch { return false }
+}
 
-    useEffect( () => {
-        if(!docId) navigate("/app")
-    } , [docId , navigate])
+// each saved exchange becomes a question bubble and an answer bubble
+const toMessages = (history) => history.flatMap((h) => [
+  { id: `${h.id}_q`, role: 'user', content: h.question, timestamp: h.timestamp },
+  { id: `${h.id}_a`, role: 'ai',   content: h.answer,   timestamp: h.timestamp },
+])
 
-    useEffect( () => {
-      if(docId) {
-        setMessages([{
-          id : 'welcome',
-          role : 'ai',
-          content : `Document loaded! I've indexed "${docName}" into ${chunkCount} chunks.\n`,
-          timestamp : new Date().toISOString()
-        }])
-      }
-    }, [docId])
 
-    useEffect( () => {
-      chatRef.current?.scrollIntoView({ behavior : 'smooth'})
-    }, [messages])
+export default function ChatPage({ docId }) {
+  const navigate = useNavigate()
+  const [docName, setDocName]         = useState('')
+  const [messages, setMessages]       = useState([])
+  const [status, setStatus]           = useState('loading')     
+  const [loading, setLoading]         = useState(false)         
+  const [error, setError]             = useState(null)
+  const [showDetails, setShowDetails] = useState(readDetailsFlag)
+  const [openedAt]                    = useState(() => new Date().toISOString())
+  const bottomRef                     = useRef(null)
 
-    const handleSend = async(question) => {
-      const usrMsg = {
-        id : Date.now().toString(),
-        role : 'user',
-        content : question,
-        timestamp : new Date().toISOString()
-      }
-      setMessages(prev => [...prev , usrMsg])
-      setLoading(true)
-      setError(null)
+  useEffect(() => {
+    let alive = true
+    getChatHistory(docId)
+      .then((data) => {
+        if (!alive) return
+        setDocName(data.filename)
+        setMessages(toMessages(data.chat_history))
+        setStatus('ready')
+      })
+      .catch((err) => {
+        if (!alive) return
+        setStatus(err.response?.status === 404 ? 'missing' : 'failed')
+        setError(getErrorMessage(err))
+      })
+    return () => { alive = false }
+  }, [docId])
 
-    try{
-      const data = await askQuestion(docId , question)
-      const aiMsg = {
-        id : Date.now().toString() + '_ai',
-        role : 'ai',
-        content : data.answer,
-        timestamp : new Date().toISOString(),
-        chunkUsed : data.chunk_used
-      }
-      setMessages(prev => [...prev , aiMsg])
-    } catch(err){
-      setError(err.response?.data?.detail || 'Something went wrong. Please try again.')
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages, loading])
+
+  const toggleDetails = () => {
+    setShowDetails((v) => {
+      try { localStorage.setItem(DETAILS_KEY, v ? '0' : '1') } catch {}
+      return !v
+    })
+  }
+
+  const handleSend = async (question) => {
+    const t = Date.now()
+    setMessages((prev) => [...prev, { id: `${t}_q`, role: 'user', content: question, timestamp: new Date(t).toISOString() }])
+    setLoading(true)
+    setError(null)
+    try {
+      const data = await askQuestion(docId, question)
+      setMessages((prev) => [...prev, {
+        id: `${t}_a`, role: 'ai', content: data.answer, timestamp: new Date().toISOString(),
+        meta: {
+          model: data.model, route: data.route, steps: data.steps, tools: data.tools_used,
+          cached: data.cached, blocked: data.blocked, cost: data.usage?.cost_usd,
+        },
+      }])
+    } catch (err) {
+      setError(getErrorMessage(err))
     } finally {
       setLoading(false)
-      }
     }
-    
-    const handleClear = async () => {
-      try {
-        await clearChatHistory(docId)
-        setMessages([{
-          id: 'cleared',
-          role: 'ai',
-          content: 'Chat history cleared. Ask me anything about the document.',
-          timestamp: new Date().toISOString()
-        }])
-      } catch {
-        setError('Failed to clear history.')
-      }
-    }
-   
-    const handleNewDoc = () => {
-      clearDocument()
-      navigate('/app')
-    }
-   
-    if (!docId) return null
-   
-  return (
-    <div style={{
-      height: '100vh', display: 'flex', flexDirection: 'column',
-      background: 'var(--bg)', maxWidth: 800, margin: '0 auto',
-      borderLeft: '1px solid var(--border)', borderRight: '1px solid var(--border)'
-    }}>
+  }
 
-      <div style={{
-        padding: '14px 20px', background: 'var(--bg2)',
-        borderBottom: '1px solid var(--border)',
-        display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0
-      }}>
+  const handleClear = async () => {
+    if (!window.confirm('Clear the whole conversation for this document?')) return
+    try {
+      await clearChatHistory(docId)
+      setMessages([])
+      setError(null)
+    } catch (err) {
+      setError(getErrorMessage(err, 'We could not clear the conversation.'))
+    }
+  }
 
-        <div style={{
-          width: 34, height: 34, borderRadius: 8, flexShrink: 0,
-          background: 'var(--bg3)', border: '1px solid var(--border)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 11, fontWeight: 700, color: 'var(--accent)', fontFamily: 'Syne'
-        }}>AI</div>
- 
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{
-            fontFamily: 'Syne', fontWeight: 700, fontSize: 14,
-            color: 'var(--text)', whiteSpace: 'nowrap',
-            overflow: 'hidden', textOverflow: 'ellipsis'
-          }}>{docName}</p>
-          <p style={{ color: 'var(--text-muted)', fontSize: 12 }}>
-            {chunkCount} chunks indexed · Gemini AI
-          </p>
-        </div>
- 
-        <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
-          <button
-            onClick={handleClear}
-            style={{
-              padding: '6px 12px', borderRadius: 8, fontSize: 12,
-              background: 'none', border: '1px solid var(--border)',
-              color: 'var(--text-muted)', cursor: 'pointer',
-              fontFamily: 'Syne', fontWeight: 600,
-              transition: 'all 0.2s ease'
-            }}
-            onMouseEnter={e => e.target.style.borderColor = 'var(--border-bright)'}
-            onMouseLeave={e => e.target.style.borderColor = 'var(--border)'}
-          >
-            Clear
-          </button>
-          <button
-            onClick={handleNewDoc}
-            className="btn-accent"
-            style={{ padding: '6px 14px', borderRadius: 8, fontSize: 12 }}
-          >
-            + New Doc
-          </button>
+  if (status === 'loading') {
+    return (
+      <div className="chat chat--center">
+        <span className="animate-spin-slow chat__spinner" />
+      </div>
+    )
+  }
+
+  if (status !== 'ready') {
+    return (
+      <div className="chat chat--center">
+        <h1 className="chat__problem-title">{status === 'missing' ? 'Document not found' : 'We could not open this document'}</h1>
+        <p className="chat__problem-text">
+          {status === 'missing' ? 'It may have been deleted, or it belongs to a different account.' : error}
+        </p>
+        <div className="chat__problem-actions">
+          {status === 'failed' && <button className="btn btn-outline" onClick={() => window.location.reload()}>Try again</button>}
+          <button className="btn btn-primary" onClick={() => navigate('/app')}>Back to my documents</button>
         </div>
       </div>
- 
-      <div style={{
-        flex: 1, overflowY: 'auto', padding: '24px 20px',
-        display: 'flex', flexDirection: 'column'
-      }}>
-        {messages.map(msg => (
-          <MessageBubble key={msg.id} message={msg} />
-        ))}
- 
+    )
+  }
+
+  const welcome = {
+    id: 'welcome', role: 'ai', timestamp: openedAt,
+    content: `Ask me anything about **${docName}**. I answer only from this document, and every fact in my answer comes with the page it was found on.`,
+  }
+  const visible = messages.length ? messages : [welcome]
+
+  return (
+    <div className="chat">
+      <div className="chat__head">
+        <button className="btn btn-outline icon-btn" onClick={() => navigate('/app')} aria-label="Back to my documents"><ArrowLeft size={18} /></button>
+
+        <div className="chat__heading">
+          <p className="chat__doc">{docName}</p>
+          <p className="chat__subtitle">Answers come only from this document</p>
+        </div>
+
+        <label className="chat__details-toggle" title="Show the model, route and cost for each answer">
+          <input type="checkbox" checked={showDetails} onChange={toggleDetails} /> <span className="chat__details-text">Details</span>
+        </label>
+        <button className="btn btn-outline chat__head-btn" onClick={handleClear}><Trash2 size={14} /> Clear</button>
+        <button className="btn btn-primary chat__head-btn" onClick={() => navigate('/app')}><Plus size={14} /> New document</button>
+      </div>
+
+      <div className="chat__feed">
+        {visible.map((msg) => <MessageBubble key={msg.id} message={msg} showDetails={showDetails} />)}
+
         {loading && (
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, marginBottom: 16 }}>
-            <div style={{
-              width: 32, height: 32, borderRadius: 8,
-              background: 'var(--bg3)', border: '1px solid var(--border)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11,
-              fontWeight: 700, color: 'var(--accent)', fontFamily: 'Syne'
-            }}>AI</div>
-            <div style={{
-              padding: '14px 18px', borderRadius: '18px 18px 18px 4px',
-              background: 'var(--bg3)', border: '1px solid var(--border)'
-            }}>
-              <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
-                {[0, 1, 2].map(i => (
-                  <div key={i} style={{
-                    width: 7, height: 7, borderRadius: '50%',
-                    background: 'var(--accent)',
-                    animation: 'blink 1.2s ease infinite',
-                    animationDelay: `${i * 0.2}s`
-                  }} />
-                ))}
-              </div>
+          <div className="chat__typing-row" aria-live="polite" aria-label="DocuMind is writing an answer">
+            <div className="chat__typing-avatar"><Sparkles size={16} /></div>
+            <div className="chat__typing">
+              {[0, 1, 2].map((i) => <div key={i} className="chat__dot" style={{ animationDelay: `${i * 0.2}s` }} />)}
             </div>
           </div>
         )}
- 
-        {error && (
-          <div style={{
-            margin: '8px 0 16px', padding: '12px 16px', borderRadius: 10,
-            background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)',
-            color: '#f87171', fontSize: 13
-          }}>
-             {error}
-          </div>
-        )}
- 
-        <div ref={chatRef} />
+
+        {error && <div role="alert" className="alert chat__error"><AlertCircle size={16} /> {error}</div>}
+        <div ref={bottomRef} />
       </div>
- 
+
       <InputBar onSend={handleSend} disabled={loading} />
     </div>
   )

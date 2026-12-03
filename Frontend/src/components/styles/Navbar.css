@@ -1,0 +1,23 @@
+.navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: 68px; background: rgba(var(--bg-rgb), 0.72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-bottom: 1px solid var(--border); }
+
+/* three columns: logo | links | actions. The outer two share the free space, so the links sit in the true centre */
+.navbar__inner { height: 100%; padding: 0 clamp(16px, 2.5vw, 40px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
+.navbar__logo { justify-self: start; }
+.navbar__links { display: flex; justify-content: center; gap: 4px; }
+.navbar__actions { justify-self: end; display: flex; align-items: center; gap: 10px; }
+
+.navbar__link { background: none; border: none; padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--muted); transition: color .2s, background .2s; }
+.navbar__link:hover { color: var(--text); background: var(--bg3); }
+
+.navbar .navbar__menu-btn { display: none; }
+
+.navbar-drawer { position: fixed; top: 68px; left: 0; right: 0; z-index: 99; padding: 12px 24px 24px; border-bottom: 1px solid var(--border); }
+.navbar-drawer__link { display: block; width: 100%; padding: 16px 0; text-align: left; background: none; border: none; border-bottom: 1px solid var(--border); font-family: var(--font-display); font-size: 26px; color: var(--text); }
+.navbar-drawer__cta { display: flex; gap: 10px; margin-top: 20px; }
+.navbar-drawer__cta .btn { flex: 1; }
+
+@media (max-width: 900px) {
+  .navbar__inner { grid-template-columns: 1fr auto; }
+  .navbar .navbar__links, .navbar .navbar__desktop-only { display: none; }
+  .navbar .navbar__menu-btn { display: inline-flex; }
+}

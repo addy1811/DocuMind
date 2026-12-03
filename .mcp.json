@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "documind": {
+      "command": "python",
+      "args": ["Backend/mcp_server.py"]
+    }
+  }
+}

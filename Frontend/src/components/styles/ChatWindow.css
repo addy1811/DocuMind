@@ -1,0 +1,9 @@
+.chatwin { flex: 1; display: flex; flex-direction: column; padding: 24px 20px; overflow-y: auto; }
+.chatwin__empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; color: var(--muted); }
+.chatwin__empty-title { font-size: 30px; color: var(--text); }
+.chatwin__empty-text { font-size: 13px; }
+.chatwin__typing-row { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 16px; }
+.chatwin__avatar { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--accent); color: var(--on-accent); }
+.chatwin__typing { display: flex; gap: 5px; padding: 14px 18px; background: var(--bg3); border: 1px solid var(--border); border-radius: 18px 18px 18px 4px; }
+.chatwin__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text); animation: blink 1.2s ease infinite; }
+.chatwin__error { margin: 8px 0 16px; }

@@ -17,7 +17,9 @@ build/
 
 Backend/uploads/
 Backend/vectorstore/
+Backend/avatars/
 
+.pytest_cache/
 node_modules/
 Frontend/dist/
 
@@ -30,3 +32,6 @@ Thumbs.db
 
 *.log
 logs/
+.neon
+
+graphify-out/

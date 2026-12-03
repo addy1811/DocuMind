@@ -1,0 +1,12 @@
+.profile-menu { position: relative; }
+.profile-menu__trigger { display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 3px; border-radius: 999px; background: rgba(var(--panel-rgb), 0.6); border: 1px solid var(--border2); }
+.profile-menu__chevron { color: var(--muted); transition: transform .2s; }
+.profile-menu__chevron--open { transform: rotate(180deg); }
+
+.profile-menu__popup { position: absolute; right: 0; top: calc(100% + 10px); z-index: 50; min-width: 240px; padding: 6px; border-radius: 14px; background: rgba(var(--panel-rgb), 0.96); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: 1px solid var(--border2); box-shadow: 0 20px 50px var(--shadow); animation: fadeIn .15s ease both; }
+.profile-menu__head { padding: 10px 12px 12px; margin-bottom: 6px; border-bottom: 1px solid var(--border); }
+.profile-menu__name, .profile-menu__email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-menu__name { font-size: 14px; font-weight: 600; }
+.profile-menu__email { font-size: 12px; color: var(--muted); }
+.profile-menu__item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; border-radius: 9px; background: none; font-size: 14px; text-align: left; color: var(--text); transition: background .15s; }
+.profile-menu__item:hover, .profile-menu__item:focus-visible { background: var(--bg4); }

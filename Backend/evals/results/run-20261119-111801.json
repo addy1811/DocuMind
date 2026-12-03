@@ -1,0 +1,106 @@
+{
+  "1200/hybrid_nb2": {
+    "hit": 1.0,
+    "mrr": 0.6666666666666666,
+    "cover": 1.0,
+    "empty": 0.0,
+    "ms": 15.79327500439831,
+    "missed": [],
+    "gate_answerable_max": 0.592549204826355,
+    "gate_answerable_worst_id": "q1",
+    "gate_unanswerable_min": null,
+    "gate_neartopic_min": 0.49021804332733154,
+    "answer_pass": 1,
+    "guard_pass": null,
+    "correctness": 5,
+    "faithfulness": 4.666666666666667,
+    "judge_errors": [],
+    "refusal": 1,
+    "cost_per_q": 0.00423925,
+    "calls_per_q": 1.75,
+    "cache_read_share": 0.8595295669377885,
+    "small_model_share": 0.5,
+    "escalation_rate": 0.5,
+    "rows": [
+      {
+        "id": "q1",
+        "kind": "answerable",
+        "pass": true,
+        "answer": "The document doesn't use the phrase \"major community breakdown\". The closest match is its definition of a **disaster**, which is \"a serious disruption of the functioning of a community or society\" (p. 1). Its key characteristics are:\n\n- It causes widespread human, material, economic, or environmental losses (p. 1).\n- The losses exceed the affected community's ability to cope using its own resources (p. 1).\n- It can be natural or man-made, and it often results in loss of life, property damage, and environmental degradation (p. 1).\n- A hazard becomes a disaster only when it impacts vulnerable populations (p. 1).\n\nIf you meant something else, such as a specific type of event, tell me and I'll look again.",
+        "route": "simple",
+        "model": "claude-sonnet-5-5",
+        "steps": 1,
+        "tools": [
+          "submit_answer"
+        ],
+        "escalated": true,
+        "confidence": "medium",
+        "cost": 0.007932,
+        "correctness": 5,
+        "faithfulness": 5,
+        "reason": "The answer maps the question to the document's definition of disaster and matches the reference on widespread losses exceeding the community's coping ability; its extra claims (natural or man-made, hazard becoming a disaster when it hits vulnerable populations) are supported by page 1."
+      },
+      {
+        "id": "q5",
+        "kind": "answerable",
+        "pass": true,
+        "answer": "The document classifies these methods as **mitigation measures**, which it defines as long-term actions taken before a disaster to reduce or eliminate loss of life, property damage, and environmental impact (p. 12). They are grouped into six categories:\n\n1. **Structural mitigation measures**: physical constructions and engineering solutions, such as earthquake-resistant buildings, flood control structures, and cyclone shelters (p. 12\u201313).\n2. **Non-structural mitigation measures**: planning, awareness, and policy measures, such as land-use planning, enforcement of building codes, and disaster risk mapping (p. 13).\n3. **Early warning systems**: such as weather monitoring, flood and cyclone alerts, and earthquake and tsunami warnings (p. 13).\n4. **Environmental mitigation measures**: such as afforestation, protection of mangroves and wetlands, and watershed management (p. 13).\n5. **Community awareness and capacity building**: such as preparedness training, mock drills, and public education (p. 13\u201314).\n6. **Technological and scientific measures**: such as satellite imagery and GIS, disaster modeling, and climate research (p. 14).\n\nThe document states that these measures focus on reducing vulnerability and increasing resilience (p. 12).",
+        "route": "simple",
+        "model": "claude-haiku-5-5",
+        "steps": 1,
+        "tools": [
+          "submit_answer"
+        ],
+        "escalated": false,
+        "confidence": "high",
+        "cost": 0.000518,
+        "correctness": 5,
+        "faithfulness": 5,
+        "reason": "The answer lists the same six mitigation categories as the reference, and each claim and page citation is supported by the excerpts (pp. 12\u201314)."
+      },
+      {
+        "id": "par3",
+        "kind": "answerable",
+        "pass": true,
+        "answer": "Large dams change river behaviour downstream mainly through their **hydrological impacts**, which the document lists as:\n\n- **Alteration of natural river flow.** The dam changes the river's natural flow pattern (p. 24). Dams are also listed among the human activities that can redirect a river's course (p. 7).\n- **Sediment trapping.** Sediment is held back, which leads to **reduced soil fertility downstream** (p. 24).\n- **Riverbank and coastal erosion.** The altered flow is associated with erosion along riverbanks and coastlines (p. 24).\n- **Water scarcity downstream.** River diversion, which the document links to dam and canal projects, can cause water scarcity in downstream regions (p. 8).\n\nThe document also notes that dam and canal projects have caused river diversion, with the example of river diversion due to large dam and canal projects (p. 8). It does not explain the physical mechanisms behind these effects in detail.",
+        "route": "simple",
+        "model": "claude-haiku-5-5",
+        "steps": 1,
+        "tools": [
+          "submit_answer"
+        ],
+        "escalated": false,
+        "confidence": "high",
+        "cost": 0.000418,
+        "correctness": 5,
+        "faithfulness": 4,
+        "reason": "The answer covers all three reference points (flow alteration, sediment trapping reducing fertility, bank and coastal erosion) and adds supported extras; the minor issue is the slight inference that the altered flow is 'associated with' erosion, and the diversion and water-scarcity link is inferred from separate lists rather than stated directly."
+      },
+      {
+        "id": "nt3",
+        "kind": "unanswerable",
+        "pass": true,
+        "answer": "I could not find an answer to that in the uploaded document.",
+        "route": "simple",
+        "model": "claude-sonnet-5-5",
+        "steps": 2,
+        "tools": [
+          "search_document",
+          "submit_answer"
+        ],
+        "escalated": true,
+        "confidence": "low",
+        "cost": 0.008089,
+        "reason": "correctly refused"
+      }
+    ],
+    "failures": [],
+    "repeat_pass_rates": [
+      100,
+      100,
+      100,
+      100
+    ],
+    "flaky": {}
+  }
+}

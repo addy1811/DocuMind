@@ -1,17 +1,49 @@
-import asyncpg
+import asyncio
 from typing import Optional
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+import asyncpg
 
 _pool: Optional[asyncpg.Pool] = None
+_UNSUPPORTED_PARAMS = {"channel_binding"}
 
 
-async def init_db(database_url: str):
+def clean_dsn(url: str) -> str:
+    """The same URL without the query parameters asyncpg cannot use. Host, user and password are untouched."""
+    parts = urlsplit(url)
+    query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k not in _UNSUPPORTED_PARAMS]
+    return urlunsplit(parts._replace(query=urlencode(query)))
+
+
+async def init_db(database_url: str, retries: int = 3):
+    """
+    Open the pool, then make sure the tables exist.
+
+    Neon suspends an idle database and wakes it on the next connection, so the very first connect after a quiet
+    period can fail or take a moment. Retrying a few times with a short wait absorbs that. A wrong password is NOT
+    retried: waiting will not fix it.
+
+    Use the POOLED connection string (host contains "-pooler"): Neon's PgBouncer multiplexes many app connections
+    over few real ones. Keep this pool small for the same reason.
+    """
     global _pool
-    _pool = await asyncpg.create_pool(
-        dsn=database_url,
-        min_size=5,
-        max_size=20,
-        command_timeout=60
-    )
+    dsn = clean_dsn(database_url)
+    for attempt in range(1, retries + 1):
+        try:
+            _pool = await asyncpg.create_pool(
+                dsn=dsn,
+                min_size=1,
+                max_size=10,
+                command_timeout=60,
+                max_inactive_connection_lifetime=60,   
+            )
+            break
+        except asyncpg.InvalidPasswordError:
+            raise
+        except (OSError, asyncio.TimeoutError, asyncpg.PostgresError):
+            if attempt == retries:
+                raise
+            await asyncio.sleep(2 * attempt)
     await create_tables()
 
 

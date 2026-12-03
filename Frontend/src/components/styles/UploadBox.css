@@ -1,0 +1,24 @@
+.upload__zone { padding: 44px 32px; text-align: center; border: 1.5px dashed var(--border2); border-radius: 20px; cursor: pointer; transition: border-color .2s, background .2s; }
+.upload__zone--dragging { border-color: var(--border-bright); background: rgba(var(--primary-rgb), .08); }
+.upload__zone--filled { cursor: default; }
+
+/* lucide icons are display:block, so they need auto margins to centre */
+.upload__icon { display: block; margin: 0 auto 14px; color: var(--muted); }
+.upload__title { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+.upload__hint { font-size: 14px; color: var(--muted); }
+.upload__limit { margin-top: 14px; font-size: 12px; color: var(--dim); }
+
+.upload__file { display: flex; align-items: center; gap: 14px; padding: 14px 16px; text-align: left; background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; }
+.upload__file-icon { width: 40px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--accent); color: var(--on-accent); }
+.upload__file-info { flex: 1; min-width: 0; }
+.upload__file-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.upload__file-size { margin-top: 2px; font-size: 12px; color: var(--muted); }
+
+.upload__progress { margin-top: 16px; }
+.upload__bar { height: 4px; border-radius: 2px; overflow: hidden; background: var(--border); }
+.upload__bar-fill { height: 100%; background: var(--accent); transition: width .3s ease; }
+.upload__progress-text { margin-top: 8px; font-size: 12px; color: var(--muted); }
+
+.upload__error { margin-top: 12px; }
+.upload__submit { margin-top: 16px; }
+.upload__spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border2); border-top-color: var(--on-accent); }

@@ -15,17 +15,9 @@ export default defineConfig(({ mode}) => ({
       }
     }
   },
-   build: {
+  build: {
     outDir: 'dist',
-    sourcemap: false,    
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom'],
-          motion: ['framer-motion'],
-        }
-      }
-    }
+    sourcemap: false,
   },
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version),

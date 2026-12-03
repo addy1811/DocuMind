@@ -1,0 +1,12 @@
+/* Shared by LoginPage and SignupPage */
+.auth { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.auth__theme { position: fixed; top: 20px; right: 24px; z-index: 10; }
+.auth__card { width: 100%; max-width: 440px; padding: 44px 40px; box-shadow: 0 24px 80px var(--shadow); }
+.auth__head { margin-bottom: 32px; text-align: center; }
+.auth__logo { margin-bottom: 24px; }
+.auth__title { margin-bottom: 8px; font-size: 38px; }
+.auth__sub { color: var(--muted); }
+.auth__error { margin-bottom: 18px; }
+.auth__submit-field { margin-bottom: 24px; }
+.auth__switch { margin-top: 24px; font-size: 14px; text-align: center; color: var(--muted); }
+@media (max-width: 480px) { .auth__card { padding: 32px 22px; } }

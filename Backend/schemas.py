@@ -33,11 +33,25 @@ class AskRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=1000, description="Question to ask about the document")
  
  
+class SourceRef(BaseModel):
+    page: int
+    chunk_idx: int
+    score: float
+
+
 class AskResponse(BaseModel):
     doc_id: str
     question: str
     answer: str
     chunks_used: int
+    sources: list[SourceRef] = []
+    route: str = ""
+    model: str = ""
+    cached: bool = False
+    blocked: bool = False
+    steps: int = 0
+    tools_used: list[str] = []
+    usage: dict = {}
  
  
 class ChatMessage(BaseModel):
@@ -51,4 +65,3 @@ class ChatHistoryResponse(BaseModel):
     doc_id: str
     filename: str
     chat_history: list[ChatMessage]
- 

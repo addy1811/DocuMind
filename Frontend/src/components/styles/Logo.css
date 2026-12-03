@@ -1,0 +1,7 @@
+.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--text); }
+.logo--link { cursor: pointer; }
+.logo__mark { display: block; width: auto; flex-shrink: 0; }
+.logo__name { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1; }
+
+/* two artworks, one per theme: the black half of the mark turns white on dark backgrounds */
+[data-theme="dark"] .logo__mark--light, [data-theme="light"] .logo__mark--dark { display: none; }

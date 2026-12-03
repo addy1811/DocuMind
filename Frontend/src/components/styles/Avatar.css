@@ -1,0 +1,3 @@
+.avatar { flex-shrink: 0; overflow: hidden; border-radius: 50%; border: 1px solid var(--border2); }
+.avatar--photo { display: block; object-fit: cover; }
+.avatar--initials { display: inline-flex; align-items: center; justify-content: center; font-weight: 600; letter-spacing: 0.02em; color: var(--text); background: var(--bg4); }

@@ -1,0 +1,35 @@
+.hero { position: relative; display: flex; align-items: center; min-height: 100vh; padding-top: 68px; overflow: hidden; }
+.hero__scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(var(--bg-rgb), .82) 0%, rgba(var(--bg-rgb), .5) 38%, transparent 64%); }
+.hero__container { position: relative; z-index: 2; width: 100%; }
+
+/* minmax(0, …) lets each column shrink, so the heading can never push the chat card out of place */
+.hero__grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 56px; align-items: center; padding: 80px 0; }
+.hero__title { margin-bottom: 24px; font-size: clamp(2.6rem, 5.2vw, 4.5rem); text-wrap: balance; }
+.hero__lead { max-width: 480px; margin-bottom: 40px; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 14px; }
+.hero__visual { display: flex; align-items: center; justify-content: center; }
+
+/* chat preview card */
+.mock { width: 100%; max-width: 460px; overflow: hidden; box-shadow: 0 32px 80px var(--shadow); animation: heroFloat 5s ease-in-out infinite; }
+.mock__bar { display: flex; align-items: center; gap: 7px; padding: 10px 16px; background: var(--bg3); border-bottom: 1px solid var(--border); }
+.mock__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border2); }
+.mock__file { flex: 1; text-align: center; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.mock__body { display: flex; flex-direction: column; gap: 12px; padding: 20px 16px; }
+.mock__msg { max-width: 84%; padding: 11px 14px; font-size: 13px; line-height: 1.55; }
+.mock__msg--user { margin-left: auto; color: #fff; background: var(--grad-user); border-radius: 14px 14px 2px 14px; }
+.mock__msg--ai { color: var(--text); background: var(--bg3); border: 1px solid var(--border); border-radius: 14px 14px 14px 2px; }
+.mock__typing { display: flex; align-items: center; gap: 5px; width: 62px; padding: 12px 14px; background: var(--bg3); border: 1px solid var(--border); border-radius: 14px 14px 14px 2px; }
+.mock__typing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text); animation: blink 1.2s ease-in-out infinite; }
+.mock__input { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border); }
+.mock__field { flex: 1; display: flex; align-items: center; height: 38px; padding: 0 12px; font-size: 12px; color: var(--dim); background: var(--bg4); border: 1px solid var(--border); border-radius: 10px; }
+.mock__send { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--accent); color: var(--on-accent); }
+
+@keyframes heroFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+@media (max-width: 900px) {
+  .hero__grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .hero__visual { display: none; }
+}
+@media (max-width: 640px) {
+  .hero__scrim { background: linear-gradient(180deg, rgba(var(--bg-rgb), .55) 0%, rgba(var(--bg-rgb), .78) 45%, rgba(var(--bg-rgb), .6) 100%); }
+}

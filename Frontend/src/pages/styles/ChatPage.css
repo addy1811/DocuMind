@@ -1,0 +1,26 @@
+.chat { display: flex; flex-direction: column; height: 100dvh; max-width: 800px; margin: 0 auto; background: rgba(var(--panel-rgb), 0.62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+.chat--center { align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
+.chat__spinner { display: inline-block; width: 28px; height: 28px; border: 3px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; }
+.chat__problem-title { font-size: 38px; }
+.chat__problem-text { max-width: 380px; font-size: 14px; color: var(--muted); }
+.chat__problem-actions { display: flex; gap: 10px; }
+
+.chat__head { flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: rgba(var(--panel-rgb), 0.85); border-bottom: 1px solid var(--border); }
+.chat__heading { flex: 1; min-width: 0; }
+.chat__doc { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat__subtitle { font-size: 12px; color: var(--muted); }
+.chat__details-toggle { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; }
+.chat__details-toggle input { accent-color: var(--accent); }
+.chat__head-btn { min-height: 34px; padding: 0 12px; font-size: 13px; }
+
+.chat__feed { flex: 1; display: flex; flex-direction: column; padding: 24px 20px; overflow-y: auto; }
+.chat__typing-row { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 16px; }
+.chat__typing-avatar { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--accent); color: var(--on-accent); }
+.chat__typing { display: flex; align-items: center; gap: 5px; padding: 14px 18px; background: var(--bg3); border: 1px solid var(--border); border-radius: 18px 18px 18px 4px; }
+.chat__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text); animation: blink 1.2s ease infinite; }
+.chat__error { margin: 8px 0 16px; }
+
+@media (max-width: 640px) {
+  .chat__head { padding: 10px 12px; gap: 8px; }
+  .chat__subtitle, .chat__details-text { display: none; }
+}
