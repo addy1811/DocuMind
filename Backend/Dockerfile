@@ -39,16 +39,22 @@ ENV HF_HUB_OFFLINE=1
 # Application code (comes after the heavy layers, so code edits rebuild in seconds)
 COPY . .
 
-RUN mkdir -p uploads vectorstore \
+# entrypoint.sh: strip Windows line endings (they break a shell script), make it runnable, create the
+# local fallback folders, and give appuser the app folder and the model cache.
+RUN sed -i 's/\r$//' entrypoint.sh && chmod +x entrypoint.sh \
+    && mkdir -p uploads vectorstore avatars \
     && adduser --disabled-password --gecos "" appuser \
     && chown -R appuser:appuser /app /opt/hf
-USER appuser
+# No "USER appuser" here on purpose: the entrypoint starts as root only to fix the ownership of the
+# mounted disk, then drops to appuser before the server starts. The app itself never runs as root.
 
 EXPOSE 8000
 
+# Render tells the app which port to use through $PORT; locally it falls back to 8000.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-    CMD curl -f http://localhost:8000/api/health || exit 1
+    CMD curl -f http://localhost:${PORT:-8000}/api/health || exit 1
 
 # ONE worker, on purpose: the answer cache, rate limiter and BM25 cache live in this process,
 # and Chroma's local storage is not built for several writers. Do not add --workers.
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+ENTRYPOINT ["./entrypoint.sh"]
+CMD ["sh", "-c", "exec uvicorn app:app --host 0.0.0.0 --port ${PORT:-8000}"]
